@@ -139,6 +139,7 @@ jobs:
           echo "构建通道      : ${{ inputs.build_channel }}"
           echo "构建时间      : ${{ inputs.build_time }}"
           echo "SUSFS 状态    : ${{ env.ENABLE_SUSFS }}"
+          echo "A17 兼容      : ${{ inputs.a17_compat }}"
           echo "ZRAM 压缩     : ${{ inputs.use_zram }}"
           echo "BBG 补丁      : ${{ inputs.use_bbg }}"
           echo "网络增强      : ${{ inputs.use_net_enhance }}"
@@ -823,6 +824,11 @@ jobs:
             echo "fs/unicode .rej 为已应用同款修改产生的预期冲突，剔除（构建未受影响）"
             rm -f fs/unicode/*.rej
           fi
+
+      - name: 应用 5.10 Android 17 兼容补丁
+        if: inputs.kernel_version == '5.10' && inputs.a17_compat == true
+        working-directory: ${{ env.KERNEL_ROOT }}/common
+        run: bash "$GITHUB_WORKSPACE/scripts/a17_510_compat/apply.sh" .
 
       - name: 配置 ZRAM LZ4 补丁栈
         if: inputs.use_zram
